@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gurudev Collection — Staff Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    ::-webkit-scrollbar { height: 6px; width: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- Toast Banner (replaces alert()) -->
+  <div id="toastBanner" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] hidden max-w-md w-[92%] sm:w-auto px-4 py-3 rounded-xl shadow-xl text-sm font-semibold flex items-center gap-2 transition-all"></div>
+
+  <!-- Global Loading Overlay -->
+  <div id="loadingOverlay" class="fixed inset-0 z-[90] bg-white/95 backdrop-blur-sm flex flex-col items-center justify-center p-4">
+    <div class="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mb-3"></div>
+    <p class="text-sm font-bold text-slate-800">Connecting to Gurudev Collection...</p>
+    <p id="loadingSub" class="text-xs text-slate-500 mt-1">Loading secure records &amp; session</p>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 0: AUTHENTICATION (LOGIN / SIGN UP)                  -->
+  <!-- ========================================================= -->
+  <section id="viewAuth" class="hidden min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-indigo-50/40 to-slate-100">
+    <div class="w-full max-w-md bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden fade-in">
+      <!-- Brand Header -->
+      <div class="bg-indigo-600 p-6 text-white text-center">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center mb-3 shadow-sm">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9.5l1.5-5h15l1.5 5M4 10v9a1 1 0 001 1h14a1 1 0 001-1v-9M9 20v-6h6v6" />
+          </svg>
+        </div>
+        <h1 class="text-xl font-extrabold tracking-tight">Gurudev Collection</h1>
+        <p class="text-xs text-indigo-100 mt-1">Staff Attendance, Advances, Purchases &amp; Payroll</p>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="p-5 sm:p-6 space-y-5">
+        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button type="button" id="authTabLogin" onclick="setAuthMode('login')" class="py-2 rounded-lg text-xs font-bold transition bg-white text-indigo-700 shadow-sm">
+            Login
+          </button>
+          <button type="button" id="authTabSignup" onclick="setAuthMode('signup')" class="py-2 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
+            Create Account
+          </button>
+        </div>
+
+        <!-- Login / Signup Form -->
+        <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+          <div id="signupOnlyFields" class="hidden space-y-3.5">
+            <div>
+              <label for="authName" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Full Name</label>
+              <input type="text" id="authName" placeholder="e.g. Rajesh Sharma" class="w-full p-3 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="authPhone" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Mobile Number</label>
+              <input type="tel" id="authPhone" placeholder="e.g. 9876543210" class="w-full p-3 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div>
+            <label for="authEmail" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Email Address</label>
+            <input type="email" id="authEmail" required placeholder="name@example.com" class="w-full p-3 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div>
+            <label for="authPassword" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Password</label>
+            <input type="password" id="authPassword" required minlength="6" placeholder="Minimum 6 characters" class="w-full p-3 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <button type="submit" id="authSubmitBtn" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm active:scale-[0.99] transition">
+            Login Securely
+          </button>
+        </form>
+
+        <!-- Admin Whitelist Info Note -->
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1">
+          <p class="font-bold text-slate-800">Role Security Active</p>
+          <p>Only authorized Admin Email/Phone accounts receive <b>Admin Portal</b> rights. All other sign-ups automatically join the private <b>Employee Portal</b>.</p>
+          <p id="firstUserHint" class="text-indigo-700 font-semibold hidden">Fresh setup detected: you may sign up with your Owner Email/Phone to claim the Admin role.</p>
+        </div>
+      </div>
+    </div>
+    <p class="mt-4 text-[11px] text-slate-400">All attendance, advances, and purchases are saved persistently in the cloud.</p>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- SHARED APP HEADER (Visible Only After Login)              -->
+  <!-- ========================================================= -->
+  <header id="appHeader" class="hidden sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9.5l1.5-5h15l1.5 5M4 10v9a1 1 0 001 1h14a1 1 0 001-1v-9M9 20v-6h6v6" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight truncate">Gurudev Collection</h1>
+            <div class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+              <span id="headerUserName" class="truncate max-w-[140px] sm:max-w-none font-semibold text-slate-700"></span>
+              <span>•</span>
+              <span id="headerRoleBadge" class="px-1.5 py-0.5 rounded font-bold uppercase text-[9px] tracking-wider"></span>
+            </div>
+          </div>
+        </div>
+        <button type="button" onclick="handleLogout()" class="sm:hidden px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0">
+          Logout
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between sm:justify-end gap-2">
+        <!-- Admin Navigation (Never rendered/visible for employees) -->
+        <nav id="adminNavTabs" class="hidden grid grid-cols-3 bg-slate-100 p-1 rounded-xl border border-slate-200/80 gap-1 w-full sm:w-auto">
+          <button type="button" id="tabAdminSummary" onclick="switchAdminTab('summary')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white text-indigo-700 shadow-sm whitespace-nowrap">
+            Summary
+          </button>
+          <button type="button" id="tabAdminApprovals" onclick="switchAdminTab('approvals')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center justify-center gap-1">
+            Approvals
+            <span id="pendingTabBadge" class="hidden bg-amber-500 text-white text-[10px] px-1.5 rounded-full">0</span>
+          </button>
+          <button type="button" id="tabAdminStaff" onclick="switchAdminTab('staff')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 whitespace-nowrap">
+            Staff &amp; Shifts
+          </button>
+        </nav>
+
+        <button type="button" onclick="handleLogout()" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1: EMPLOYEE PORTAL (Strictly Isolated)               -->
+  <!-- ========================================================= -->
+  <main id="viewEmployeePortal" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 py-5 space-y-6 fade-in">
+
+    <!-- Employee Welcome & Shift Info Banner -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-900">Welcome, <span id="empWelcomeName">Employee</span></h2>
+        <p class="text-xs text-slate-500 mt-0.5">Your private attendance and purchase portal. Only you and the Admin can see your records.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-800 text-xs font-bold flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Shift: <span id="empShiftBadge">11:00 AM – 8:00 PM</span>
+        </div>
+        <div id="empLiveClock" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">--:--:--</div>
+      </div>
+    </div>
+
+    <!-- Live Photo Check In / Check Out Card (ONLY Take Live Photo) -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-100">
+        <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          Live Attendance Check In / Check Out
+        </h3>
+        <p class="text-xs text-slate-500 mt-0.5">Tap <b>Take Live Photo</b> to open your front camera, then tap <b>Check In</b> or <b>Check Out</b> to capture and save your stamped photo.</p>
+      </div>
+
+      <div class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+        <!-- Left: Camera Action Buttons -->
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">1. Open Camera</label>
+            <button type="button" id="btnTakeLivePhoto" onclick="startLiveCamera()" class="w-full py-3.5 px-4 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold text-sm hover:bg-indigo-100 active:scale-[0.98] transition flex items-center justify-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              Take Live Photo
+            </button>
+            <p id="cameraStatusMsg" class="text-[11px] text-slate-500">Live selfie camera is required for verified attendance.</p>
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">2. Record Attendance</label>
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" onclick="recordEmployeeAttendance('CHECK IN')" class="py-4 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-sm active:scale-[0.98] transition flex flex-col items-center justify-center gap-1">
+                <span class="flex items-center gap-1.5">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                  Check In
+                </span>
+                <span class="text-[11px] font-medium text-emerald-100">Start of shift</span>
+              </button>
+              <button type="button" onclick="recordEmployeeAttendance('CHECK OUT')" class="py-4 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-base shadow-sm active:scale-[0.98] transition flex flex-col items-center justify-center gap-1">
+                <span class="flex items-center gap-1.5">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                  </svg>
+                  Check Out
+                </span>
+                <span class="text-[11px] font-medium text-slate-300">End of shift</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Live Camera Preview -->
+        <div class="space-y-2">
+          <div class="relative w-full aspect-[4/3] bg-slate-900 rounded-2xl overflow-hidden border border-slate-200 flex items-center justify-center">
+            <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover hidden scale-x-[-1]"></video>
+            <div id="cameraPlaceholder" class="text-center px-6 py-8 text-slate-400">
+              <svg class="w-12 h-12 mx-auto mb-2 opacity-60" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+              </svg>
+              <p class="text-sm font-semibold text-slate-300">Camera Preview</p>
+              <p class="text-xs text-slate-400 mt-1">Photo is stamped with Date, Time, Name &amp; Check In/Out</p>
+            </div>
+            <canvas id="snapshotCanvas" class="hidden"></canvas>
+            <span id="liveBadge" class="hidden absolute top-3 left-3 bg-rose-600 text-white text-[10px] font-bold uppercase px-2 py-0.5 rounded-full tracking-wider flex items-center gap-1">
+              <span class="w-1.5 h-1.5 bg-white rounded-full animate-pulse"></span> Live Camera Ready
+            </span>
+          </div>
+          <div id="cameraBlockedNotice" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs">
+            <b>Camera access blocked:</b> Please allow camera permission in your browser settings (or open this page in a new browser tab) and tap <b>Take Live Photo</b> again. File upload is disabled for attendance security.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Employee Cash Advance & Shop Purchase Request Form -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-100">
+        <h3 class="text-base sm:text-lg font-bold text-slate-900">Submit Cash Advance or Shop Purchase</h3>
+        <p class="text-xs text-slate-500 mt-0.5">All requests are saved as <b>Pending</b> and are only deducted from your salary once approved by the Admin.</p>
+      </div>
+
+      <form id="empLedgerForm" onsubmit="handleEmployeeLedgerSubmit(event)" class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+        <div>
+          <label for="empLedgerType" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Request Type</label>
+          <select id="empLedgerType" required class="w-full p-3 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="Cash Borrowed">Cash Borrowed (Advance)</option>
+            <option value="Shop Purchase">Shop Purchase (Goods)</option>
+          </select>
+        </div>
+        <div>
+          <label for="empLedgerAmount" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Amount (₹)</label>
+          <input type="number" id="empLedgerAmount" min="1" step="1" required placeholder="e.g. 500" class="w-full p-3 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3 items-end">
+          <div>
+            <label for="empLedgerNarration" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Narration / Item Details</label>
+            <input type="text" id="empLedgerNarration" required placeholder="e.g. 2 white vests size 90, or cash advance for petrol" class="w-full p-3 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button type="submit" class="py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm active:scale-[0.98] transition whitespace-nowrap">
+            Submit Request
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Employee Personal Records (Attendance + Requests) -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <!-- My Attendance History -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900">My Attendance History</h3>
+          <span id="empAttCountBadge" class="text-[11px] font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full">0</span>
+        </div>
+        <div id="empAttendanceList" class="divide-y divide-slate-100 max-h-[360px] overflow-y-auto">
+          <p class="p-6 text-center text-xs text-slate-400">No Check In / Check Out records yet.</p>
+        </div>
+      </div>
+
+      <!-- My Cash & Purchase Requests -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900">My Cash &amp; Shop Purchase Status</h3>
+          <span id="empLedgerCountBadge" class="text-[11px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">0</span>
+        </div>
+        <div id="empLedgerList" class="divide-y divide-slate-100 max-h-[360px] overflow-y-auto">
+          <p class="p-6 text-center text-xs text-slate-400">No requests submitted yet.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: ADMIN PORTAL / OWNER SUMMARY                      -->
+  <!-- ========================================================= -->
+  <main id="viewAdminPortal" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-6 fade-in">
+
+    <!-- Month Selector Bar -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Owner Command Center</h2>
+        <p class="text-xs text-slate-500">Only approved entries are deducted from salaries. Click <b>View Details</b> on any employee to inspect full history.</p>
+      </div>
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <label for="adminMonthPicker" class="text-xs font-bold text-slate-600">Month:</label>
+        <input type="month" id="adminMonthPicker" onchange="renderAdminAll()" class="p-2 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+    </div>
+
+    <!-- ADMIN TAB 1: SUMMARY -->
+    <div id="adminSectionSummary" class="space-y-6">
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Employees</p>
+          <p id="kpiTotalStaff" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Pending Approvals</p>
+          <p id="kpiPendingCount" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Approved Deductions</p>
+          <p id="kpiApprovedDeductions" class="text-2xl font-extrabold text-indigo-600 mt-1">₹0</p>
+        </div>
+        <div class="bg-emerald-600 p-4 rounded-2xl shadow-sm text-white">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-100">Total Net Payable</p>
+          <p id="kpiTotalNet" class="text-2xl font-extrabold mt-1">₹0</p>
+        </div>
+      </div>
+
+      <!-- Automatic Monthly Salary Summary Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">Automatic Monthly Salary Summary</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Formula: Base Salary − Leave Ded. (Base ÷ 30 × Extra Absent/Half) − Approved Cash − Approved Shop Purchases</p>
+          </div>
+          <button type="button" onclick="exportSummaryCSV()" class="py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 self-start sm:self-auto">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Export CSV
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="text-[11px] uppercase tracking-wider text-slate-500 bg-slate-50 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3 font-semibold">Employee &amp; Shift</th>
+                <th class="px-4 py-3 font-semibold text-right">Base Salary</th>
+                <th class="px-4 py-3 font-semibold text-center">Present / Hol.</th>
+                <th class="px-4 py-3 font-semibold text-center">Extra Abs / Half</th>
+                <th class="px-4 py-3 font-semibold text-right">Leave Ded.</th>
+                <th class="px-4 py-3 font-semibold text-right">Appr. Cash</th>
+                <th class="px-4 py-3 font-semibold text-right">Appr. Shop</th>
+                <th class="px-4 py-3 font-semibold text-center">Pending</th>
+                <th class="px-4 py-3 font-semibold text-right bg-emerald-50/70 text-emerald-800">Net Payable</th>
+                <th class="px-4 py-3 font-semibold text-right">Details</th>
+              </tr>
+            </thead>
+            <tbody id="adminSalarySummaryBody" class="divide-y divide-slate-100">
+              <tr><td colspan="10" class="px-4 py-8 text-center text-sm text-slate-400">No employees found yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN TAB 2: APPROVALS & EDIT/RETURN QUEUE -->
+    <div id="adminSectionApprovals" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">Approvals, Cash Advances &amp; Shop Returns</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Approve pending requests or click <b>Edit Amount</b> whenever an employee returns a garment the next day.</p>
+          </div>
+          <select id="approvalStatusFilter" onchange="renderAdminApprovals()" class="p-2 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl">
+            <option value="ALL">All Statuses</option>
+            <option value="Pending">Pending Only</option>
+            <option value="Approved">Approved Only</option>
+            <option value="Rejected">Rejected Only</option>
+          </select>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="text-[11px] uppercase tracking-wider text-slate-500 bg-slate-50 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3 font-semibold">Date &amp; Time</th>
+                <th class="px-4 py-3 font-semibold">Employee</th>
+                <th class="px-4 py-3 font-semibold">Type</th>
+                <th class="px-4 py-3 font-semibold">Narration / Return Note</th>
+                <th class="px-4 py-3 font-semibold text-right">Amount</th>
+                <th class="px-4 py-3 font-semibold text-center">Status</th>
+                <th class="px-4 py-3 font-semibold text-right">Admin Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminApprovalsBody" class="divide-y divide-slate-100">
+              <tr><td colspan="7" class="px-4 py-8 text-center text-sm text-slate-400">No entries recorded for this month.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN TAB 3: STAFF SETUP, SALARIES & FLEXIBLE SHIFTS -->
+    <div id="adminSectionStaff" class="hidden space-y-5">
+      <!-- Whitelist Notice -->
+      <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-900 space-y-1">
+        <p class="font-bold text-sm">Authorized Admin Access Configuration</p>
+        <p>Admin rights are strictly locked to the configured whitelist in the app code:</p>
+        <p class="font-mono text-[11px] bg-white/80 inline-block px-2.5 py-1 rounded-lg border border-indigo-200 mt-1" id="adminWhitelistDisplay"></p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-100">
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">Employee Salaries, Holidays &amp; Shift Timings</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Customize each employee's Shift Start and Shift End time (e.g., 11:00 to 20:00 or 11:00 to 21:00). Changes save automatically to the cloud.</p>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="text-[11px] uppercase tracking-wider text-slate-500 bg-slate-50 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3 font-semibold">Employee</th>
+                <th class="px-4 py-3 font-semibold">Email / Phone</th>
+                <th class="px-4 py-3 font-semibold">Monthly Salary (₹)</th>
+                <th class="px-4 py-3 font-semibold">Allowed Holidays</th>
+                <th class="px-4 py-3 font-semibold">Shift Start</th>
+                <th class="px-4 py-3 font-semibold">Shift End</th>
+              </tr>
+            </thead>
+            <tbody id="adminStaffSetupBody" class="divide-y divide-slate-100">
+              <tr><td colspan="6" class="px-4 py-8 text-center text-sm text-slate-400">No employees registered yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: EMPLOYEE DETAILED DRILL-DOWN (OWNER SUMMARY)     -->
+  <!-- ========================================================= -->
+  <div id="employeeDetailModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" onclick="closeEmployeeDetailModal()">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <!-- Modal Header -->
+      <div class="p-4 sm:px-6 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
+        <div>
+          <h3 id="detailEmpName" class="text-lg font-extrabold text-slate-900">Employee Details</h3>
+          <p id="detailEmpMeta" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeEmployeeDetailModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700">
+          Close
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Content -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+        <!-- Quick Summary Strip -->
+        <div id="detailEmpStats" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+        <!-- Detailed Cash & Shop Purchases History -->
+        <div class="space-y-2.5">
+          <h4 class="text-sm font-bold text-slate-900">Cash Borrowed &amp; Shop Purchases (Selected Month)</h4>
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="text-[11px] uppercase tracking-wider text-slate-500 bg-slate-50 border-b border-slate-200">
+                <tr>
+                  <th class="px-3 py-2.5 font-semibold">Date</th>
+                  <th class="px-3 py-2.5 font-semibold">Type</th>
+                  <th class="px-3 py-2.5 font-semibold">Narration / Return Note</th>
+                  <th class="px-3 py-2.5 font-semibold text-right">Amount</th>
+                  <th class="px-3 py-2.5 font-semibold text-center">Status</th>
+                  <th class="px-3 py-2.5 font-semibold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="detailLedgerBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Detailed Attendance Timeline with Live Stamped Photos -->
+        <div class="space-y-2.5">
+          <h4 class="text-sm font-bold text-slate-900">Check In / Check Out Attendance Photos (Selected Month)</h4>
+          <div id="detailAttendanceGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: ADMIN EDIT AMOUNT / RETURN ADJUSTMENT            -->
+  <!-- ========================================================= -->
+  <div id="editAmountModal" class="fixed inset-0 z-[60] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeEditAmountModal()">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4" onclick="event.stopPropagation()">
+      <div>
+        <h3 class="text-base font-extrabold text-slate-900">Edit Amount / Garment Return</h3>
+        <p id="editModalSub" class="text-xs text-slate-500 mt-0.5"></p>
+      </div>
+      <form id="editAmountForm" onsubmit="saveEditedAmount(event)" class="space-y-3">
+        <input type="hidden" id="editEntryId" />
+        <div>
+          <label for="editNewAmount" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Updated Amount (₹)</label>
+          <input type="number" id="editNewAmount" min="0" step="1" required class="w-full p-3 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <p class="text-[11px] text-slate-500 mt-1">Enter 0 if the entire purchase was returned.</p>
+        </div>
+        <div>
+          <label for="editReturnNote" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Return / Adjustment Note</label>
+          <textarea id="editReturnNote" rows="2" required placeholder="e.g. Returned 1 white vest size 90 due to size issue, reduced ₹200" class="w-full p-3 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditAmountModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">Save Adjustment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: FULL-SIZE PHOTO VIEWER                           -->
+  <!-- ========================================================= -->
+  <div id="photoViewerModal" class="fixed inset-0 z-[70] hidden bg-slate-900/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="closePhotoViewer()">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <img id="photoViewerImg" alt="Attendance photo" class="w-full max-h-[65vh] object-contain bg-slate-900" />
+      <div class="p-4 flex items-center justify-between gap-3">
+        <div>
+          <p id="photoViewerTitle" class="text-sm font-bold text-slate-900"></p>
+          <p id="photoViewerSub" class="text-xs text-slate-500"></p>
+        </div>
+        <button type="button" onclick="closePhotoViewer()" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- FIREBASE & APPLICATION SCRIPT                             -->
+  <!-- ========================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+      setPersistence,
+      browserLocalPersistence
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      updateDoc,
+      addDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // ADMIN WHITELIST CONFIGURATION (Customize your Email / Phone Number here)
+    // =========================================================================
+    const ADMIN_EMAILS = ['admin@gurudevcollection.com', 'owner@gurudevcollection.com'];
+    const ADMIN_PHONES = ['9876543210'];
+
+    // Environment Firebase config & appId
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'gurudev-collection-default';
+    const firebaseConfig = {
+      apiKey: "AIzaSyBYkXXM8JrhGu9KgnqjsLcCpHpJX4BtUGE",
+      authDomain: "gurudev-collection.firebaseapp.com",
+      projectId: "gurudev-collection",
+      storageBucket: "gurudev-collection.firebasestorage.app",
+      messagingSenderId: "346375480598",
+      appId: "1:346375480598:web:ade361eef059b6e8d95c37",
+      measurementId: "G-LRB4DR1CVV"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Ensure persistent login across browser reloads
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+    // Global State
+    let currentUser = null;
+    let currentProfile = null;
+    let authMode = 'login';
+    let mediaStream = null;
+    let activeDetailEmpUid = null;
+
+    let allProfiles = [];   // All user profiles (admin sees all, employee sees own)
+    let allAttendance = []; // All attendance records
+    let allLedger = [];     // All cash/shop purchase requests
+
+    let unsubProfiles = null;
+    let unsubAttendance = null;
+    let unsubLedger = null;
+
+    // Collection references (strict paths under /artifacts/{appId}/public/data/...)
+    const profilesCol = () => collection(db, 'artifacts', appId, 'public', 'data', 'profiles');
+    const attendanceCol = () => collection(db, 'artifacts', appId, 'public', 'data', 'attendance');
+    const ledgerCol = () => collection(db, 'artifacts', appId, 'public', 'data', 'ledger');
+
+    // ---------- Helpers ----------
+    function normalizePhone(p) {
+      return String(p || '').replace(/\D/g, '').slice(-10);
+    }
+
+    function isAuthorizedAdmin(email, phone) {
+      const e = String(email || '').trim().toLowerCase();
+      const ph = normalizePhone(phone);
+      const emailMatch = ADMIN_EMAILS.map(x => x.toLowerCase()).includes(e);
+      const phoneMatch = ph && ADMIN_PHONES.map(x => normalizePhone(x)).includes(ph);
+      return emailMatch || phoneMatch;
+    }
+
+    function formatINR(num) {
+      return '₹' + Math.round(Number(num) || 0).toLocaleString('en-IN');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function getCurrentMonthKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function getTodayDateKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatTime12h(timeStr24) {
+      if (!timeStr24) return '--';
+      const [hStr, mStr] = timeStr24.split(':');
+      let h = Number(hStr);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${h}:${mStr} ${ampm}`;
+    }
+
+    function formatDisplayTime(dateObj) {
+      return dateObj.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+    }
+
+    function formatDisplayDate(dateObj) {
+      return dateObj.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    window.showToast = function(msg, type = 'success') {
+      const el = document.getElementById('toastBanner');
+      el.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] max-w-md w-[92%] sm:w-auto px-4 py-3 rounded-xl shadow-xl text-sm font-semibold flex items-center gap-2 transition-all';
+      el.classList.add(type === 'error' ? 'bg-rose-600' : 'bg-slate-900', 'text-white');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3400);
+    };
+
+    // ---------- Auth UI Controls ----------
+    window.setAuthMode = function(mode) {
+      authMode = mode;
+      const signupFields = document.getElementById('signupOnlyFields');
+      const tabLogin = document.getElementById('authTabLogin');
+      const tabSignup = document.getElementById('authTabSignup');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const nameInput = document.getElementById('authName');
+      const phoneInput = document.getElementById('authPhone');
+
+      if (mode === 'signup') {
+        signupFields.classList.remove('hidden');
+        nameInput.required = true;
+        phoneInput.required = true;
+        tabSignup.className = 'py-2 rounded-lg text-xs font-bold transition bg-white text-indigo-700 shadow-sm';
+        tabLogin.className = 'py-2 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
+        submitBtn.textContent = 'Create Account';
+      } else {
+        signupFields.classList.add('hidden');
+        nameInput.required = false;
+        phoneInput.required = false;
+        tabLogin.className = 'py-2 rounded-lg text-xs font-bold transition bg-white text-indigo-700 shadow-sm';
+        tabSignup.className = 'py-2 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
+        submitBtn.textContent = 'Login Securely';
+      }
+    };
+
+    window.handleAuthSubmit = async function(e) {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value.trim().toLowerCase();
+      const password = document.getElementById('authPassword').value;
+      const btn = document.getElementById('authSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = authMode === 'signup' ? 'Creating account...' : 'Logging in...';
+
+      try {
+        if (authMode === 'signup') {
+          const name = document.getElementById('authName').value.trim();
+          const phone = document.getElementById('authPhone').value.trim();
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+
+          // Role strictly locked to Admin Whitelist
+          const role = isAuthorizedAdmin(email, phone) ? 'admin' : 'employee';
+
+          const profileData = {
+            uid: cred.user.uid,
+            name: name || email.split('@')[0],
+            email,
+            phone,
+            role,
+            salary: role === 'employee' ? 12000 : 0,
+            allowedHolidays: 4,
+            shiftStart: '11:00',
+            shiftEnd: '20:00',
+            extraAbsentMap: {},
+            halfDaysMap: {},
+            createdAt: new Date().toISOString()
+          };
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'profiles', cred.user.uid), profileData);
+          showToast(role === 'admin' ? 'Admin account created!' : 'Employee account created!');
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+          showToast('Logged in successfully!');
+        }
+      } catch (err) {
+        const msg = err.code === 'auth/email-already-in-use'
+          ? 'This email is already registered. Please switch to Login.'
+          : err.code === 'auth/invalid-credential'
+          ? 'Invalid email or password. Please try again.'
+          : (err.message || 'Authentication failed.');
+        showToast(msg, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = authMode === 'signup' ? 'Create Account' : 'Login Securely';
+      }
+    };
+
+    window.handleLogout = async function() {
+      stopCamera();
+      clearListeners();
+      await signOut(auth);
+      showToast('Logged out safely.');
+    };
+
+    function clearListeners() {
+      if (unsubProfiles) { unsubProfiles(); unsubProfiles = null; }
+      if (unsubAttendance) { unsubAttendance(); unsubAttendance = null; }
+      if (unsubLedger) { unsubLedger(); unsubLedger = null; }
+    }
+
+    // ---------- Auth State Observer ----------
+    onAuthStateChanged(auth, async (user) => {
+      document.getElementById('loadingOverlay').classList.add('hidden');
+      currentUser = user;
+
+      if (!user) {
+        currentProfile = null;
+        document.getElementById('appHeader').classList.add('hidden');
+        document.getElementById('viewEmployeePortal').classList.add('hidden');
+        document.getElementById('viewAdminPortal').classList.add('hidden');
+        document.getElementById('viewAuth').classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('viewAuth').classList.add('hidden');
+      document.getElementById('appHeader').classList.remove('hidden');
+      startRealtimeListeners(user);
+    });
+
+    function startRealtimeListeners(user) {
+      clearListeners();
+
+      // 1. Profiles listener (simple collection query)
+      unsubProfiles = onSnapshot(profilesCol(), (snap) => {
+        allProfiles = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        let me = allProfiles.find(p => p.uid === user.uid || p.id === user.uid);
+
+        if (!me) {
+          // Ensure profile exists if signed in via pre-existing Auth account
+          const role = isAuthorizedAdmin(user.email, '') ? 'admin' : 'employee';
+          me = {
+            uid: user.uid,
+            name: user.email ? user.email.split('@')[0] : 'User',
+            email: user.email || '',
+            phone: '',
+            role,
+            salary: role === 'employee' ? 12000 : 0,
+            allowedHolidays: 4,
+            shiftStart: '11:00',
+            shiftEnd: '20:00',
+            extraAbsentMap: {},
+            halfDaysMap: {}
+          };
+          setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'profiles', user.uid), me).catch(() => {});
+        }
+
+        // Enforce whitelist lock
+        if (isAuthorizedAdmin(me.email, me.phone) && me.role !== 'admin') {
+          me.role = 'admin';
+        }
+        currentProfile = me;
+        routeUserPortal();
+      }, (err) => {
+        showToast('Error loading profiles: ' + err.message, 'error');
+      });
+
+      // 2. Attendance listener
+      unsubAttendance = onSnapshot(attendanceCol(), (snap) => {
+        allAttendance = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
+        refreshActivePortal();
+      }, (err) => {
+        showToast('Error loading attendance: ' + err.message, 'error');
+      });
+
+      // 3. Ledger listener
+      unsubLedger = onSnapshot(ledgerCol(), (snap) => {
+        allLedger = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
+        refreshActivePortal();
+      }, (err) => {
+        showToast('Error loading ledger: ' + err.message, 'error');
+      });
+    }
+
+    function routeUserPortal() {
+      if (!currentProfile) return;
+      document.getElementById('headerUserName').textContent = currentProfile.name;
+      const badge = document.getElementById('headerRoleBadge');
+      const adminNav = document.getElementById('adminNavTabs');
+
+      if (currentProfile.role === 'admin') {
+        badge.textContent = 'ADMIN';
+        badge.className = 'px-1.5 py-0.5 rounded font-bold uppercase text-[9px] tracking-wider bg-indigo-100 text-indigo-700';
+        adminNav.classList.remove('hidden');
+        document.getElementById('viewEmployeePortal').classList.add('hidden');
+        document.getElementById('viewAdminPortal').classList.remove('hidden');
+        document.getElementById('adminWhitelistDisplay').textContent = `Emails: ${ADMIN_EMAILS.join(', ')}  |  Phones: ${ADMIN_PHONES.join(', ')}`;
+        renderAdminAll();
+      } else {
+        badge.textContent = 'EMPLOYEE';
+        badge.className = 'px-1.5 py-0.5 rounded font-bold uppercase text-[9px] tracking-wider bg-emerald-100 text-emerald-700';
+        adminNav.classList.add('hidden');
+        document.getElementById('viewAdminPortal').classList.add('hidden');
+        document.getElementById('viewEmployeePortal').classList.remove('hidden');
+        renderEmployeePortal();
+      }
+    }
+
+    function refreshActivePortal() {
+      if (!currentProfile) return;
+      if (currentProfile.role === 'admin') {
+        renderAdminAll();
+        if (activeDetailEmpUid) renderEmployeeDetailContent(activeDetailEmpUid);
+      } else {
+        renderEmployeePortal();
+      }
+    }
+
+    // ---------- EMPLOYEE PORTAL LOGIC ----------
+    function renderEmployeePortal() {
+      if (!currentProfile) return;
+      document.getElementById('empWelcomeName').textContent = currentProfile.name;
+      document.getElementById('empShiftBadge').textContent = `${formatTime12h(currentProfile.shiftStart)} – ${formatTime12h(currentProfile.shiftEnd)}`;
+
+      // Filter strictly to THIS employee's UID
+      const myAtt = allAttendance.filter(a => a.uid === currentProfile.uid);
+      const myLed = allLedger.filter(l => l.uid === currentProfile.uid);
+
+      document.getElementById('empAttCountBadge').textContent = myAtt.length;
+      const attContainer = document.getElementById('empAttendanceList');
+      if (myAtt.length === 0) {
+        attContainer.innerHTML = `<p class="p-6 text-center text-xs text-slate-400">No Check In / Check Out records yet.</p>`;
+      } else {
+        attContainer.innerHTML = myAtt.map(r => {
+          const isIn = r.type === 'CHECK IN';
+          const thumb = r.photoDataUrl
+            ? `<img src="${r.photoDataUrl}" onclick="openPhotoViewer('${r.id}')" class="w-11 h-11 rounded-xl object-cover border border-slate-200 cursor-pointer shrink-0" />`
+            : `<div class="w-11 h-11 rounded-xl bg-slate-100 flex items-center justify-center text-[9px] font-bold text-slate-400 shrink-0">N/A</div>`;
+          return `
+            <div class="p-3 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                ${thumb}
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-slate-900">${escapeHtml(r.dateLabel)}</p>
+                  <p class="text-[11px] text-slate-500">${escapeHtml(r.timeLabel)}</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${isIn ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-700 border border-slate-200'}">
+                ${escapeHtml(r.type)}
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('empLedgerCountBadge').textContent = myLed.length;
+      const ledContainer = document.getElementById('empLedgerList');
+      if (myLed.length === 0) {
+        ledContainer.innerHTML = `<p class="p-6 text-center text-xs text-slate-400">No requests submitted yet.</p>`;
+      } else {
+        ledContainer.innerHTML = myLed.map(l => {
+          const statusCls = l.status === 'Approved'
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            : l.status === 'Rejected'
+            ? 'bg-rose-50 text-rose-700 border-rose-200'
+            : 'bg-amber-50 text-amber-700 border-amber-200';
+          const origNote = (l.originalAmount !== undefined && l.originalAmount !== l.amount)
+            ? `<span class="block text-[10px] text-slate-400 line-through">Original: ${formatINR(l.originalAmount)}</span>`
+            : '';
+          const retNote = l.editNote
+            ? `<p class="text-[11px] text-indigo-700 mt-0.5 font-medium">Admin note: ${escapeHtml(l.editNote)}</p>`
+            : '';
+          return `
+            <div class="p-3.5 flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-900">${escapeHtml(l.type)} <span class="text-slate-400 font-normal">• ${escapeHtml(l.dateLabel)}</span></p>
+                <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(l.narration)}</p>
+                ${retNote}
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-sm font-extrabold text-slate-900">${formatINR(l.amount)}</p>
+                ${origNote}
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusCls}">${escapeHtml(l.status)}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // ---------- LIVE PHOTO CAMERA (ONLY OPTION) ----------
+    window.startLiveCamera = async function() {
+      const video = document.getElementById('cameraVideo');
+      const placeholder = document.getElementById('cameraPlaceholder');
+      const liveBadge = document.getElementById('liveBadge');
+      const blockedNotice = document.getElementById('cameraBlockedNotice');
+      const statusMsg = document.getElementById('cameraStatusMsg');
+
+      blockedNotice.classList.add('hidden');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        blockedNotice.classList.remove('hidden');
+        statusMsg.textContent = 'Camera API unavailable in this browser context.';
+        return;
+      }
+
+      try {
+        stopCamera();
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false
+        });
+        video.srcObject = mediaStream;
+        video.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        liveBadge.classList.remove('hidden');
+        statusMsg.textContent = 'Camera live! Now tap Check In or Check Out to capture and save.';
+      } catch (err) {
+        blockedNotice.classList.remove('hidden');
+        statusMsg.textContent = 'Camera permission blocked. Please allow camera access and try again.';
+      }
+    };
+
+    function stopCamera() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+      const video = document.getElementById('cameraVideo');
+      if (video) { video.srcObject = null; video.classList.add('hidden'); }
+      const liveBadge = document.getElementById('liveBadge');
+      if (liveBadge) liveBadge.classList.add('hidden');
+      const placeholder = document.getElementById('cameraPlaceholder');
+      if (placeholder) placeholder.classList.remove('hidden');
+    }
+
+    function captureStampedPhoto(actionLabel) {
+      const video = document.getElementById('cameraVideo');
+      if (!mediaStream || video.readyState < 2) return null;
+
+      const canvas = document.getElementById('snapshotCanvas');
+      const targetW = 360;
+      const ratio = video.videoHeight / (video.videoWidth || 1);
+      canvas.width = targetW;
+      canvas.height = Math.round(targetW * (ratio || 0.75));
+      const ctx = canvas.getContext('2d');
+
+      // Mirror selfie to match preview
+      ctx.save();
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, -canvas.width, 0, canvas.width, canvas.height);
+      ctx.restore();
+
+      // Stamp Date, Time, Employee Name, and CHECK IN / CHECK OUT
+      const now = new Date();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      ctx.fillRect(0, canvas.height - 40, canvas.width, 40);
+      ctx.fillStyle = actionLabel === 'CHECK IN' ? '#34d399' : '#f8fafc';
+      ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.fillText(`${actionLabel} • ${currentProfile.name}`, 8, canvas.height - 22);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '11px Inter, sans-serif';
+      ctx.fillText(`${formatDisplayDate(now)}  ${formatDisplayTime(now)}`, 8, canvas.height - 7);
+
+      return canvas.toDataURL('image/jpeg', 0.6);
+    }
+
+    window.recordEmployeeAttendance = async function(actionLabel) {
+      if (!currentUser || !currentProfile) return;
+      const photoDataUrl = captureStampedPhoto(actionLabel);
+      if (!photoDataUrl) {
+        showToast('Please tap "Take Live Photo" first to open your camera!', 'error');
+        return;
+      }
+
+      const now = new Date();
+      try {
+        await addDoc(attendanceCol(), {
+          uid: currentUser.uid,
+          staffName: currentProfile.name,
+          type: actionLabel, // 'CHECK IN' or 'CHECK OUT'
+          monthKey: getCurrentMonthKey(),
+          dateKey: getTodayDateKey(),
+          dateLabel: formatDisplayDate(now),
+          timeLabel: formatDisplayTime(now),
+          timestamp: now.toISOString(),
+          shiftStart: currentProfile.shiftStart || '11:00',
+          shiftEnd: currentProfile.shiftEnd || '20:00',
+          photoDataUrl
+        });
+        stopCamera();
+        showToast(`${actionLabel} saved with live photo at ${formatDisplayTime(now)}!`);
+      } catch (err) {
+        showToast('Could not save attendance: ' + err.message, 'error');
+      }
+    };
+
+    window.handleEmployeeLedgerSubmit = async function(e) {
+      e.preventDefault();
+      if (!currentUser || !currentProfile) return;
+      const type = document.getElementById('empLedgerType').value;
+      const amount = Number(document.getElementById('empLedgerAmount').value);
+      const narration = document.getElementById('empLedgerNarration').value.trim();
+      if (!amount || amount <= 0) return;
+
+      const now = new Date();
+      try {
+        await addDoc(ledgerCol(), {
+          uid: currentUser.uid,
+          staffName: currentProfile.name,
+          type,
+          amount,
+          originalAmount: amount,
+          narration,
+          editNote: '',
+          status: 'Pending', // Always starts Pending until Admin approves
+          monthKey: getCurrentMonthKey(),
+          dateKey: getTodayDateKey(),
+          dateLabel: formatDisplayDate(now),
+          timeLabel: formatDisplayTime(now),
+          timestamp: now.toISOString()
+        });
+        document.getElementById('empLedgerAmount').value = '';
+        document.getElementById('empLedgerNarration').value = '';
+        showToast(`${type} request submitted for Admin approval!`);
+      } catch (err) {
+        showToast('Failed to submit request: ' + err.message, 'error');
+      }
+    };
+
+    // ---------- ADMIN PORTAL LOGIC ----------
+    window.switchAdminTab = function(tab) {
+      const secSum = document.getElementById('adminSectionSummary');
+      const secApp = document.getElementById('adminSectionApprovals');
+      const secStaff = document.getElementById('adminSectionStaff');
+      const btnSum = document.getElementById('tabAdminSummary');
+      const btnApp = document.getElementById('tabAdminApprovals');
+      const btnStaff = document.getElementById('tabAdminStaff');
+
+      const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white text-indigo-700 shadow-sm whitespace-nowrap flex items-center justify-center gap-1';
+      const idleCls = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center justify-center gap-1';
+
+      secSum.classList.toggle('hidden', tab !== 'summary');
+      secApp.classList.toggle('hidden', tab !== 'approvals');
+      secStaff.classList.toggle('hidden', tab !== 'staff');
+
+      btnSum.className = tab === 'summary' ? activeCls : idleCls;
+      btnApp.className = tab === 'approvals' ? activeCls : idleCls;
+      btnStaff.className = tab === 'staff' ? activeCls : idleCls;
+    };
+
+    function getSelectedMonth() {
+      const picker = document.getElementById('adminMonthPicker');
+      return picker.value || getCurrentMonthKey();
+    }
+
+    function getEmployeeProfiles() {
+      return allProfiles.filter(p => p.role !== 'admin');
+    }
+
+    function computeMetricsForMonth(emp, monthKey) {
+      const empAtt = allAttendance.filter(a => a.uid === emp.uid && a.monthKey === monthKey);
+      const presentDaysSet = new Set(empAtt.filter(a => a.type === 'CHECK IN').map(a => a.dateKey));
+      const presentDays = presentDaysSet.size;
+
+      const empLed = allLedger.filter(l => l.uid === emp.uid && l.monthKey === monthKey);
+      const approvedCash = empLed
+        .filter(l => l.type === 'Cash Borrowed' && l.status === 'Approved')
+        .reduce((s, l) => s + Number(l.amount || 0), 0);
+      const approvedShop = empLed
+        .filter(l => l.type === 'Shop Purchase' && l.status === 'Approved')
+        .reduce((s, l) => s + Number(l.amount || 0), 0);
+      const pendingCount = empLed.filter(l => l.status === 'Pending').length;
+
+      const extraAbsent = Number((emp.extraAbsentMap || {})[monthKey] || 0);
+      const halfDays = Number((emp.halfDaysMap || {})[monthKey] || 0);
+      const perDayRate = (Number(emp.salary) || 0) / 30;
+      const leaveDed = Math.round(perDayRate * (extraAbsent + halfDays * 0.5));
+      const netPayable = Math.round((Number(emp.salary) || 0) - leaveDed - approvedCash - approvedShop);
+
+      return { presentDays, approvedCash, approvedShop, pendingCount, extraAbsent, halfDays, leaveDed, netPayable, empAtt, empLed };
+    }
+
+    window.renderAdminAll = function() {
+      const monthKey = getSelectedMonth();
+      const employees = getEmployeeProfiles();
+
+      // Update pending badge across month
+      const totalPending = allLedger.filter(l => l.status === 'Pending').length;
+      const tabBadge = document.getElementById('pendingTabBadge');
+      if (totalPending > 0) {
+        tabBadge.textContent = totalPending;
+        tabBadge.classList.remove('hidden');
+      } else {
+        tabBadge.classList.add('hidden');
+      }
+
+      // 1. Summary Table
+      let grandDed = 0, grandNet = 0;
+      const summaryBody = document.getElementById('adminSalarySummaryBody');
+      if (employees.length === 0) {
+        summaryBody.innerHTML = `<tr><td colspan="10" class="px-4 py-8 text-center text-sm text-slate-400">No employees registered yet. Share the login link so staff can create their accounts.</td></tr>`;
+      } else {
+        summaryBody.innerHTML = employees.map(emp => {
+          const m = computeMetricsForMonth(emp, monthKey);
+          grandDed += (m.approvedCash + m.approvedShop);
+          grandNet += m.netPayable;
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3 whitespace-nowrap">
+                <p class="font-bold text-slate-900">${escapeHtml(emp.name)}</p>
+                <p class="text-[11px] text-slate-500">${formatTime12h(emp.shiftStart)} – ${formatTime12h(emp.shiftEnd)}</p>
+              </td>
+              <td class="px-4 py-3 text-right font-semibold text-slate-700 whitespace-nowrap">${formatINR(emp.salary)}</td>
+              <td class="px-4 py-3 text-center whitespace-nowrap">
+                <span class="font-bold text-emerald-700">${m.presentDays}d</span>
+                <span class="text-slate-400 text-xs"> / ${emp.allowedHolidays || 4} hol.</span>
+              </td>
+              <td class="px-4 py-3 text-center whitespace-nowrap">
+                <div class="inline-flex items-center gap-1 text-[11px]">
+                  <input type="number" min="0" max="30" value="${m.extraAbsent}" onchange="updateEmpMonthOverride('${emp.uid}', 'extraAbsentMap', this.value)" title="Extra Absent Days" class="w-11 p-1 text-center font-bold bg-slate-50 border border-slate-300 rounded-md" />
+                  <span class="text-slate-400">/</span>
+                  <input type="number" min="0" max="30" value="${m.halfDays}" onchange="updateEmpMonthOverride('${emp.uid}', 'halfDaysMap', this.value)" title="Half Days" class="w-11 p-1 text-center font-bold bg-slate-50 border border-slate-300 rounded-md" />
+                </div>
+              </td>
+              <td class="px-4 py-3 text-right font-semibold text-rose-600 whitespace-nowrap">-${formatINR(m.leaveDed)}</td>
+              <td class="px-4 py-3 text-right font-semibold text-amber-600 whitespace-nowrap">-${formatINR(m.approvedCash)}</td>
+              <td class="px-4 py-3 text-right font-semibold text-indigo-600 whitespace-nowrap">-${formatINR(m.approvedShop)}</td>
+              <td class="px-4 py-3 text-center whitespace-nowrap">
+                ${m.pendingCount > 0 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">${m.pendingCount}</span>` : `<span class="text-slate-300 text-xs">0</span>`}
+              </td>
+              <td class="px-4 py-3 text-right font-extrabold text-emerald-800 bg-emerald-50/70 whitespace-nowrap">${formatINR(m.netPayable)}</td>
+              <td class="px-4 py-3 text-right whitespace-nowrap">
+                <button type="button" onclick="openEmployeeDetailModal('${emp.uid}')" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200">
+                  View Details
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('kpiTotalStaff').textContent = employees.length;
+      document.getElementById('kpiPendingCount').textContent = totalPending;
+      document.getElementById('kpiApprovedDeductions').textContent = formatINR(grandDed);
+      document.getElementById('kpiTotalNet').textContent = formatINR(grandNet);
+
+      // 2. Approvals Queue
+      renderAdminApprovals();
+
+      // 3. Staff & Shift Setup
+      renderAdminStaffSetup();
+    };
+
+    window.renderAdminApprovals = function() {
+      const monthKey = getSelectedMonth();
+      const filter = document.getElementById('approvalStatusFilter').value;
+      const rows = allLedger.filter(l => l.monthKey === monthKey && (filter === 'ALL' || l.status === filter));
+      const tbody = document.getElementById('adminApprovalsBody');
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-sm text-slate-400">No entries match this filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(l => {
+        const statusCls = l.status === 'Approved'
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : l.status === 'Rejected'
+          ? 'bg-rose-50 text-rose-700 border-rose-200'
+          : 'bg-amber-50 text-amber-700 border-amber-200';
+        const origHtml = (l.originalAmount !== undefined && l.originalAmount !== l.amount)
+          ? `<span class="block text-[10px] text-slate-400 line-through">${formatINR(l.originalAmount)}</span>`
+          : '';
+        const editNoteHtml = l.editNote
+          ? `<p class="text-[11px] text-indigo-700 font-semibold mt-0.5">Return/Edit: ${escapeHtml(l.editNote)}</p>`
+          : '';
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(l.dateLabel)}<br/>${escapeHtml(l.timeLabel || '')}</td>
+            <td class="px-4 py-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(l.staffName)}</td>
+            <td class="px-4 py-3 text-xs font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(l.type)}</td>
+            <td class="px-4 py-3 text-xs text-slate-700 max-w-xs">${escapeHtml(l.narration)}${editNoteHtml}</td>
+            <td class="px-4 py-3 text-right font-extrabold text-slate-900 whitespace-nowrap">${formatINR(l.amount)}${origHtml}</td>
+            <td class="px-4 py-3 text-center whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${statusCls}">${escapeHtml(l.status)}</span>
+            </td>
+            <td class="px-4 py-3 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                ${l.status !== 'Approved' ? `<button type="button" onclick="setLedgerStatus('${l.id}', 'Approved')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">Approve</button>` : ''}
+                ${l.status === 'Pending' ? `<button type="button" onclick="setLedgerStatus('${l.id}', 'Rejected')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold">Reject</button>` : ''}
+                <button type="button" onclick="openEditAmountModal('${l.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold">Edit Amount</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    };
+
+    function renderAdminStaffSetup() {
+      const employees = getEmployeeProfiles();
+      const tbody = document.getElementById('adminStaffSetupBody');
+      if (employees.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-sm text-slate-400">No employees registered yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = employees.map(emp => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(emp.name)}</td>
+          <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(emp.email)}<br/>${escapeHtml(emp.phone || '-')}</td>
+          <td class="px-4 py-3">
+            <input type="number" min="0" value="${emp.salary || 0}" onchange="updateEmployeeProfile('${emp.uid}', 'salary', Number(this.value))" class="w-28 p-2 text-xs font-bold bg-slate-50 border border-slate-300 rounded-lg" />
+          </td>
+          <td class="px-4 py-3">
+            <input type="number" min="0" max="30" value="${emp.allowedHolidays || 4}" onchange="updateEmployeeProfile('${emp.uid}', 'allowedHolidays', Number(this.value))" class="w-16 p-2 text-xs font-bold bg-slate-50 border border-slate-300 rounded-lg" />
+          </td>
+          <td class="px-4 py-3">
+            <input type="time" value="${emp.shiftStart || '11:00'}" onchange="updateEmployeeProfile('${emp.uid}', 'shiftStart', this.value)" class="p-2 text-xs font-bold bg-slate-50 border border-slate-300 rounded-lg" />
+          </td>
+          <td class="px-4 py-3">
+            <input type="time" value="${emp.shiftEnd || '20:00'}" onchange="updateEmployeeProfile('${emp.uid}', 'shiftEnd', this.value)" class="p-2 text-xs font-bold bg-slate-50 border border-slate-300 rounded-lg" />
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ---------- Admin Update Actions ----------
+    window.updateEmployeeProfile = async function(uid, field, value) {
+      if (!currentProfile || currentProfile.role !== 'admin') return;
+      try {
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'profiles', uid), { [field]: value });
+        showToast('Employee settings updated.');
+      } catch (err) {
+        showToast('Update failed: ' + err.message, 'error');
+      }
+    };
+
+    window.updateEmpMonthOverride = async function(uid, mapField, value) {
+      if (!currentProfile || currentProfile.role !== 'admin') return;
+      const emp = allProfiles.find(p => p.uid === uid);
+      if (!emp) return;
+      const monthKey = getSelectedMonth();
+      const updatedMap = { ...(emp[mapField] || {}), [monthKey]: Number(value) || 0 };
+      try {
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'profiles', uid), { [mapField]: updatedMap });
+        showToast('Leave override saved.');
+      } catch (err) {
+        showToast('Update failed: ' + err.message, 'error');
+      }
+    };
+
+    window.setLedgerStatus = async function(entryId, newStatus) {
+      if (!currentProfile || currentProfile.role !== 'admin') return;
+      try {
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ledger', entryId), {
+          status: newStatus,
+          reviewedAt: new Date().toISOString()
+        });
+        showToast(`Entry marked as ${newStatus}!`);
+      } catch (err) {
+        showToast('Failed to update status: ' + err.message, 'error');
+      }
+    };
+
+    // ---------- Edit Amount / Garment Return Modal ----------
+    window.openEditAmountModal = function(entryId) {
+      if (!currentProfile || currentProfile.role !== 'admin') return;
+      const l = allLedger.find(x => x.id === entryId);
+      if (!l) return;
+      document.getElementById('editEntryId').value = entryId;
+      document.getElementById('editNewAmount').value = l.amount;
+      document.getElementById('editReturnNote').value = l.editNote || '';
+      document.getElementById('editModalSub').textContent = `${l.staffName} • ${l.type} (${l.narration}) — Original: ${formatINR(l.originalAmount ?? l.amount)}`;
+      document.getElementById('editAmountModal').classList.remove('hidden');
+    };
+
+    window.closeEditAmountModal = function() {
+      document.getElementById('editAmountModal').classList.add('hidden');
+    };
+
+    window.saveEditedAmount = async function(e) {
+      e.preventDefault();
+      if (!currentProfile || currentProfile.role !== 'admin') return;
+      const entryId = document.getElementById('editEntryId').value;
+      const newAmount = Number(document.getElementById('editNewAmount').value);
+      const editNote = document.getElementById('editReturnNote').value.trim();
+
+      try {
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ledger', entryId), {
+          amount: newAmount,
+          editNote,
+          editedAt: new Date().toISOString()
+        });
+        closeEditAmountModal();
+        showToast(`Amount updated to ${formatINR(newAmount)}.`);
+      } catch (err) {
+        showToast('Could not save adjustment: ' + err.message, 'error');
+      }
+    };
+
+    // ---------- Employee Drill-Down Modal ----------
+    window.openEmployeeDetailModal = function(uid) {
+      activeDetailEmpUid = uid;
+      renderEmployeeDetailContent(uid);
+      document.getElementById('employeeDetailModal').classList.remove('hidden');
+    };
+
+    window.closeEmployeeDetailModal = function() {
+      activeDetailEmpUid = null;
+      document.getElementById('employeeDetailModal').classList.add('hidden');
+    };
+
+    function renderEmployeeDetailContent(uid) {
+      const emp = allProfiles.find(p => p.uid === uid);
+      if (!emp) return;
+      const monthKey = getSelectedMonth();
+      const m = computeMetricsForMonth(emp, monthKey);
+
+      document.getElementById('detailEmpName').textContent = emp.name;
+      document.getElementById('detailEmpMeta').textContent = `${emp.email} • Phone: ${emp.phone || '-'} • Shift: ${formatTime12h(emp.shiftStart)} – ${formatTime12h(emp.shiftEnd)} • Month: ${monthKey}`;
+
+      document.getElementById('detailEmpStats').innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[10px] font-bold uppercase text-slate-500">Base Salary</p><p class="text-base font-extrabold text-slate-900">${formatINR(emp.salary)}</p></div>
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><p class="text-[10px] font-bold uppercase text-amber-700">Appr. Cash</p><p class="text-base font-extrabold text-amber-800">${formatINR(m.approvedCash)}</p></div>
+        <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200"><p class="text-[10px] font-bold uppercase text-indigo-700">Appr. Shop</p><p class="text-base font-extrabold text-indigo-800">${formatINR(m.approvedShop)}</p></div>
+        <div class="p-3 rounded-xl bg-emerald-600 text-white"><p class="text-[10px] font-bold uppercase text-emerald-100">Net Payable</p><p class="text-base font-extrabold">${formatINR(m.netPayable)}</p></div>
+      `;
+
+      const ledBody = document.getElementById('detailLedgerBody');
+      if (m.empLed.length === 0) {
+        ledBody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-xs text-slate-400">No cash borrowed or shop purchases in ${monthKey}.</td></tr>`;
+      } else {
+        ledBody.innerHTML = m.empLed.map(l => {
+          const statusCls = l.status === 'Approved' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : l.status === 'Rejected' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200';
+          const orig = (l.originalAmount !== undefined && l.originalAmount !== l.amount) ? `<span class="block text-[10px] text-slate-400 line-through">${formatINR(l.originalAmount)}</span>` : '';
+          const note = l.editNote ? `<p class="text-[10px] text-indigo-700 font-semibold mt-0.5">Return/Edit: ${escapeHtml(l.editNote)}</p>` : '';
+          return `
+            <tr>
+              <td class="px-3 py-2.5 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(l.dateLabel)}</td>
+              <td class="px-3 py-2.5 text-xs font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(l.type)}</td>
+              <td class="px-3 py-2.5 text-xs text-slate-700">${escapeHtml(l.narration)}${note}</td>
+              <td class="px-3 py-2.5 text-right font-bold text-slate-900 whitespace-nowrap">${formatINR(l.amount)}${orig}</td>
+              <td class="px-3 py-2.5 text-center whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusCls}">${escapeHtml(l.status)}</span></td>
+              <td class="px-3 py-2.5 text-right whitespace-nowrap">
+                <div class="inline-flex gap-1">
+                  ${l.status !== 'Approved' ? `<button type="button" onclick="setLedgerStatus('${l.id}', 'Approved')" class="px-2 py-1 rounded bg-emerald-600 text-white text-[10px] font-bold">Approve</button>` : ''}
+                  <button type="button" onclick="openEditAmountModal('${l.id}')" class="px-2 py-1 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold">Edit</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const attGrid = document.getElementById('detailAttendanceGrid');
+      if (m.empAtt.length === 0) {
+        attGrid.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-slate-400">No Check In / Check Out photos in ${monthKey}.</div>`;
+      } else {
+        attGrid.innerHTML = m.empAtt.map(a => {
+          const isIn = a.type === 'CHECK IN';
+          return `
+            <div class="rounded-xl border border-slate-200 overflow-hidden bg-white shadow-sm">
+              ${a.photoDataUrl ? `<img src="${a.photoDataUrl}" onclick="openPhotoViewer('${a.id}')" class="w-full aspect-[4/3] object-cover cursor-pointer" />` : `<div class="w-full aspect-[4/3] bg-slate-100 flex items-center justify-center text-xs text-slate-400">No Photo</div>`}
+              <div class="p-2">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-[10px] font-bold ${isIn ? 'text-emerald-700' : 'text-slate-700'}">${escapeHtml(a.type)}</span>
+                  <span class="text-[10px] text-slate-500">${escapeHtml(a.timeLabel)}</span>
+                </div>
+                <p class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(a.dateLabel)}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // ---------- Photo Viewer ----------
+    window.openPhotoViewer = function(attId) {
+      const a = allAttendance.find(x => x.id === attId);
+      if (!a || !a.photoDataUrl) return;
+      document.getElementById('photoViewerImg').src = a.photoDataUrl;
+      document.getElementById('photoViewerTitle').textContent = `${a.staffName} — ${a.type}`;
+      document.getElementById('photoViewerSub').textContent = `${a.dateLabel} at ${a.timeLabel} (Shift: ${formatTime12h(a.shiftStart)} – ${formatTime12h(a.shiftEnd)})`;
+      document.getElementById('photoViewerModal').classList.remove('hidden');
+    };
+
+    window.closePhotoViewer = function() {
+      document.getElementById('photoViewerModal').classList.add('hidden');
+    };
+
+    // ---------- CSV Export ----------
+    window.exportSummaryCSV = function() {
+      const monthKey = getSelectedMonth();
+      const employees = getEmployeeProfiles();
+      const headers = ['Employee Name', 'Shift', 'Base Salary (INR)', 'Present Days', 'Allowed Holidays', 'Extra Absent', 'Half Days', 'Leave Deduction (INR)', 'Approved Cash (INR)', 'Approved Shop Purchases (INR)', 'Pending Count', 'Net Payable (INR)'];
+      const rows = employees.map(emp => {
+        const m = computeMetricsForMonth(emp, monthKey);
+        return [
+          `"${String(emp.name).replace(/"/g, '""')}"`,
+          `"${formatTime12h(emp.shiftStart)} - ${formatTime12h(emp.shiftEnd)}"`,
+          emp.salary || 0,
+          m.presentDays,
+          emp.allowedHolidays || 4,
+          m.extraAbsent,
+          m.halfDays,
+          m.leaveDed,
+          m.approvedCash,
+          m.approvedShop,
+          m.pendingCount,
+          m.netPayable
+        ].join(',');
+      });
+
+      const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Gurudev_Collection_Salary_${monthKey}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Monthly summary CSV downloaded!');
+    };
+
+    // ---------- Live Clock & Default Month ----------
+    window.onload = function() {
+      document.getElementById('adminMonthPicker').value = getCurrentMonthKey();
+      const tick = () => {
+        const el = document.getElementById('empLiveClock');
+        if (el) {
+          const now = new Date();
+          el.textContent = `${formatDisplayDate(now)} • ${formatDisplayTime(now)}`;
+        }
+      };
+      tick();
+      setInterval(tick, 1000);
+    };
+  </script>
+</body>
+</html>
